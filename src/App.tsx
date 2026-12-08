@@ -4,18 +4,21 @@ import {
   AlertTriangle,
   Bell,
   Building2,
+  CalendarCheck,
   CheckCircle2,
   Clock,
   Copy,
   Download,
   Eye,
+  Factory,
   FileBadge2,
   FileCheck2,
+  FileScan,
   FileText,
   Filter,
   Flame,
   LayoutDashboard,
-  Loader2,
+  MapPin,
   Plus,
   Printer,
   RotateCcw,
@@ -28,6 +31,7 @@ import {
   Sparkles,
   Store,
   Upload,
+  Users,
   X,
 } from 'lucide-react'
 import {
@@ -365,6 +369,7 @@ export default function App() {
   const [uploadStep, setUploadStep] = useState<'select' | 'extracting' | 'review'>('select')
   const [selectedFileName, setSelectedFileName] = useState<string>('')
   const [ocrProgress, setOcrProgress] = useState(0)
+  const [extractStage, setExtractStage] = useState<1 | 2 | 3>(1)
   const [isDragging, setIsDragging] = useState(false)
   const [formFields, setFormFields] = useState<ExtractedFields>(SAMPLE_OCR_FIELDS)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -479,21 +484,31 @@ export default function App() {
     if (useSampleFssai) {
       setFormFields(SAMPLE_OCR_FIELDS)
     }
+    setExtractStage(1)
     setUploadStep('extracting')
-    setOcrProgress(8)
+    setOcrProgress(0)
   }
 
   useEffect(() => {
     if (!uploadOpen || uploadStep !== 'extracting') return
 
     const startedAt = performance.now()
-    const totalMs = 1800
+    const totalMs = 2400
     let frameId = 0
 
     const animateProgress = (now: number) => {
       const elapsed = now - startedAt
       const pct = Math.min(100, Math.round((elapsed / totalMs) * 100))
       setOcrProgress(pct)
+
+      if (elapsed < 800) {
+        setExtractStage(1)
+      } else if (elapsed < 1600) {
+        setExtractStage(2)
+      } else {
+        setExtractStage(3)
+      }
+
       if (elapsed < totalMs) {
         frameId = requestAnimationFrame(animateProgress)
       } else {
@@ -835,7 +850,7 @@ export default function App() {
             {/* Header Bar */}
             <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-8 print:hidden">
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-base font-semibold text-slate-900">
+                <h1 className="text-xl font-semibold tracking-tight text-slate-900">
                   Sri Balaji Foods Pvt Ltd
                 </h1>
                 <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-0.5 text-xs font-medium text-slate-600">
@@ -872,6 +887,36 @@ export default function App() {
                 </button>
               </div>
             </header>
+
+            {/* Slim Entity & System Status Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/90 px-8 py-2 text-xs text-slate-600 print:hidden">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                  Karnataka
+                </span>
+                <span className="text-slate-300">·</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Factory className="h-3.5 w-3.5 text-slate-400" />
+                  Food Processing
+                </span>
+                <span className="text-slate-300">·</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Users className="h-3.5 w-3.5 text-slate-400" />
+                  32 employees
+                </span>
+                <span className="text-slate-300">·</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarCheck className="h-3.5 w-3.5 text-slate-400" />
+                  Last verified 3 Jun 2025
+                </span>
+              </div>
+
+              <div className="inline-flex items-center gap-2 font-medium text-slate-600">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span>All systems operational</span>
+              </div>
+            </div>
 
             {/* Main Content */}
             <main className="mx-auto w-full max-w-[1200px] space-y-6 px-8 py-7 print:max-w-none print:p-0">
@@ -925,20 +970,20 @@ export default function App() {
                       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                         <span
                           className={cn(
-                            'text-[64px] font-bold leading-none tracking-tight tabular-nums',
+                            'text-6xl font-bold leading-none tracking-tight tabular-nums',
                             getScoreTextClass(score)
                           )}
                         >
                           {animatedScore}
                         </span>
-                        <span className="mt-1 text-xs font-medium text-slate-400">
+                        <span className="mt-1 text-xs font-medium text-slate-500">
                           out of 100
                         </span>
                       </div>
                     </div>
 
                     <div className="mt-2 text-center">
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
                         Compliance Score
                       </p>
                       {scoreDelta !== null ? (
@@ -958,7 +1003,7 @@ export default function App() {
                 <Card className="flex flex-col justify-between lg:col-span-7">
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
-                      <CardTitle className="text-sm font-semibold uppercase tracking-wider text-slate-500">
+                      <CardTitle className="text-xs font-medium uppercase tracking-wider text-slate-500">
                         Copilot Executive Summary
                       </CardTitle>
                       <Badge
@@ -988,10 +1033,10 @@ export default function App() {
                           <div className="flex items-start gap-3">
                             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                             <div className="space-y-2">
-                              <p className="text-base font-semibold leading-snug text-slate-900">
+                              <p className="text-sm font-semibold leading-relaxed text-slate-900">
                                 ✓ All critical items resolved. Score improved by 24 points.
                               </p>
-                              <p className="text-sm leading-relaxed text-slate-600">
+                              <p className="text-sm leading-relaxed text-slate-500">
                                 FSSAI License (#10021045000123) is now valid through 15 Jun 2027.
                                 Remaining follow-ups: renew KSPCB Consent and upload Fire NOC to
                                 reach 100% statutory readiness.
@@ -1004,11 +1049,11 @@ export default function App() {
                           <div className="flex items-start gap-3">
                             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
                             <div className="space-y-2">
-                              <p className="text-base font-semibold leading-snug text-slate-900">
+                              <p className="text-sm font-semibold leading-relaxed text-slate-900">
                                 3 actions needed before 30 June. FSSAI expires in 14 days.
                                 Pollution Consent already expired. Fire NOC missing.
                               </p>
-                              <p className="text-sm font-medium text-red-700">
+                              <p className="text-sm font-medium leading-relaxed text-red-700">
                                 Estimated penalty risk: ₹75,000 and tender disqualification.
                               </p>
                             </div>
@@ -1067,7 +1112,7 @@ export default function App() {
                   )}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
                       Expired
                     </span>
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-50 text-red-600">
@@ -1075,7 +1120,7 @@ export default function App() {
                     </span>
                   </div>
                   <div className="mt-3 flex items-baseline justify-between">
-                    <span className="text-3xl font-bold text-red-600 tabular-nums">
+                    <span className="text-3xl font-semibold text-red-600 tabular-nums">
                       {counts.expired}
                     </span>
                     <span className="text-xs text-slate-500">Immediate penalty</span>
@@ -1095,7 +1140,7 @@ export default function App() {
                   )}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
                       Expiring
                     </span>
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-50 text-amber-500">
@@ -1103,7 +1148,7 @@ export default function App() {
                     </span>
                   </div>
                   <div className="mt-3 flex items-baseline justify-between">
-                    <span className="text-3xl font-bold text-amber-500 tabular-nums">
+                    <span className="text-3xl font-semibold text-amber-500 tabular-nums">
                       {counts.expiring}
                     </span>
                     <span className="text-xs text-slate-500">Due within 45d</span>
@@ -1123,7 +1168,7 @@ export default function App() {
                   )}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
                       Missing
                     </span>
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
@@ -1131,7 +1176,7 @@ export default function App() {
                     </span>
                   </div>
                   <div className="mt-3 flex items-baseline justify-between">
-                    <span className="text-3xl font-bold text-slate-600 tabular-nums">
+                    <span className="text-3xl font-semibold text-slate-600 tabular-nums">
                       {counts.missing}
                     </span>
                     <span className="text-xs text-slate-500">Not uploaded</span>
@@ -1151,7 +1196,7 @@ export default function App() {
                   )}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
                       Valid
                     </span>
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
@@ -1159,7 +1204,7 @@ export default function App() {
                     </span>
                   </div>
                   <div className="mt-3 flex items-baseline justify-between">
-                    <span className="text-3xl font-bold text-emerald-600 tabular-nums">
+                    <span className="text-3xl font-semibold text-emerald-600 tabular-nums">
                       {counts.valid}
                     </span>
                     <span className="text-xs text-slate-500">Compliant</span>
@@ -1171,7 +1216,7 @@ export default function App() {
               <Card>
                 <div className="flex flex-col gap-3 border-b border-slate-200 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
-                    <h2 className="text-base font-semibold text-slate-900">
+                    <h2 className="text-base font-semibold tracking-tight text-slate-900">
                       Statutory Compliance Register
                     </h2>
                     {activeFilter !== 'all' && (
@@ -1211,7 +1256,7 @@ export default function App() {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left">
                     <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium uppercase tracking-wider text-slate-500">
                         <th className="px-4 py-3.5 pl-6">Item</th>
                         <th className="px-4 py-3.5">License No.</th>
                         <th className="px-4 py-3.5">Issuing Authority</th>
@@ -1221,7 +1266,7 @@ export default function App() {
                         <th className="px-4 py-3.5 pr-6 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200/80 text-sm">
+                    <tbody className="divide-y divide-slate-200/80 text-sm text-slate-700">
                       {sortedAndFilteredItems.map((item) => {
                         const daysLeft = getDaysLeft(item.expiry)
                         return (
@@ -1240,18 +1285,18 @@ export default function App() {
                                 Risk: {item.risk}
                               </div>
                             </td>
-                            <td className="p-4 font-mono text-xs text-slate-700">
+                            <td className="p-4 font-mono tabular-nums text-sm text-slate-700">
                               {item.number}
                             </td>
-                            <td className="p-4 text-slate-600">
+                            <td className="p-4 text-slate-700">
                               {item.authority}
                             </td>
-                            <td className="p-4 whitespace-nowrap text-slate-700">
+                            <td className="p-4 whitespace-nowrap tabular-nums text-slate-700">
                               {formatDateDisplay(item.expiry)}
                             </td>
-                            <td className="p-4 whitespace-nowrap font-medium tabular-nums">
+                            <td className="p-4 whitespace-nowrap font-mono tabular-nums text-sm font-medium">
                               {daysLeft === null ? (
-                                <span className="text-slate-400">—</span>
+                                <span className="text-slate-500">—</span>
                               ) : daysLeft < 0 ? (
                                 <span className="text-red-600">
                                   {Math.abs(daysLeft)}d overdue
@@ -1670,19 +1715,97 @@ export default function App() {
           )}
 
           {uploadStep === 'extracting' && (
-            <div className="space-y-5 py-6">
+            <div className="space-y-5 py-4">
+              {/* Stage Header */}
               <div className="flex flex-col items-center text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
-                  <Loader2 className="h-6 w-6 animate-spin" />
-                </div>
-                <p className="mt-4 text-sm font-semibold text-slate-900">
-                  Extracting data with OCR…
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Detecting license number, issuing authority, and validity window
-                </p>
+                {extractStage === 1 && (
+                  <>
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                      <FileScan className="h-6 w-6 animate-pulse" />
+                    </div>
+                    <p className="mt-3 text-sm font-semibold text-slate-900">
+                      Reading document…
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Inspecting layout and certificate pages
+                    </p>
+                  </>
+                )}
+
+                {extractStage === 2 && (
+                  <>
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                      <FileScan className="h-6 w-6" />
+                    </div>
+                    <p className="mt-3 text-sm font-semibold text-slate-900">
+                      Extracting fields (OCR)…
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Parsing license identifiers, authorities, and dates
+                    </p>
+                  </>
+                )}
+
+                {extractStage === 3 && (
+                  <>
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                      <ShieldCheck className="h-6 w-6" />
+                    </div>
+                    <p className="mt-3 text-sm font-semibold text-slate-900">
+                      Verifying with rules engine…
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Cross-checking statutory format &amp; Karnataka compliance norms
+                    </p>
+                  </>
+                )}
               </div>
 
+              {/* Extracted Field Placeholders with Stage 2 Shimmer Bar */}
+              <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                {extractStage === 2 && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+                  >
+                    <div className="animate-ocr-shimmer h-full w-1/2 bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="col-span-2 rounded-lg border border-slate-200/80 bg-white px-3 py-2">
+                    <div className="text-[11px] font-medium text-slate-400">
+                      Document Type
+                    </div>
+                    <div className="mt-1.5 h-3 w-36 rounded bg-slate-200/80" />
+                  </div>
+                  <div className="rounded-lg border border-slate-200/80 bg-white px-3 py-2">
+                    <div className="text-[11px] font-medium text-slate-400">
+                      License Number
+                    </div>
+                    <div className="mt-1.5 h-3 w-28 rounded bg-slate-200/80" />
+                  </div>
+                  <div className="rounded-lg border border-slate-200/80 bg-white px-3 py-2">
+                    <div className="text-[11px] font-medium text-slate-400">
+                      Issuing Authority
+                    </div>
+                    <div className="mt-1.5 h-3 w-24 rounded bg-slate-200/80" />
+                  </div>
+                  <div className="rounded-lg border border-slate-200/80 bg-white px-3 py-2">
+                    <div className="text-[11px] font-medium text-slate-400">
+                      Issue Date
+                    </div>
+                    <div className="mt-1.5 h-3 w-20 rounded bg-slate-200/80" />
+                  </div>
+                  <div className="rounded-lg border border-slate-200/80 bg-white px-3 py-2">
+                    <div className="text-[11px] font-medium text-slate-400">
+                      Expiry Date
+                    </div>
+                    <div className="mt-1.5 h-3 w-20 rounded bg-slate-200/80" />
+                  </div>
+                </div>
+              </div>
+
+              {/* 3-Stage Stepper & Overall Progress */}
               <div className="space-y-2">
                 <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
@@ -1690,8 +1813,16 @@ export default function App() {
                     style={{ width: `${ocrProgress}%` }}
                   />
                 </div>
-                <div className="flex justify-between text-xs text-slate-500">
-                  <span>{selectedFileName}</span>
+                <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <span className={cn(extractStage >= 1 && 'font-medium text-slate-700')}>
+                    1. Reading
+                  </span>
+                  <span className={cn(extractStage >= 2 && 'font-medium text-slate-700')}>
+                    2. OCR
+                  </span>
+                  <span className={cn(extractStage >= 3 && 'font-medium text-emerald-700')}>
+                    3. Rules Check
+                  </span>
                   <span className="tabular-nums font-medium">{ocrProgress}%</span>
                 </div>
               </div>
@@ -1700,17 +1831,20 @@ export default function App() {
 
           {uploadStep === 'review' && (
             <div className="space-y-4 py-1">
-              <div className="flex items-center justify-between rounded-lg border border-indigo-200 bg-indigo-50/60 px-3 py-2">
-                <span className="text-xs font-medium text-indigo-900">
+              <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                <span className="text-xs font-medium text-slate-500">
                   AI-extracted — please verify
                 </span>
-                <span className="text-[11px] text-indigo-700">
+                <span className="text-[11px] text-slate-500">
                   Source: {selectedFileName}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                <div className="space-y-1.5 sm:col-span-2">
+                <div
+                  className="animate-field-fade space-y-1.5 sm:col-span-2"
+                  style={{ animationDelay: '0ms' }}
+                >
                   <div className="flex items-center justify-between">
                     <Label htmlFor="doc-type">Document Type</Label>
                     <ConfidenceChip pct={95} />
@@ -1727,7 +1861,10 @@ export default function App() {
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div
+                  className="animate-field-fade space-y-1.5"
+                  style={{ animationDelay: '80ms' }}
+                >
                   <div className="flex items-center justify-between">
                     <Label htmlFor="license-no">License Number</Label>
                     <ConfidenceChip pct={92} />
@@ -1744,7 +1881,10 @@ export default function App() {
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div
+                  className="animate-field-fade space-y-1.5"
+                  style={{ animationDelay: '160ms' }}
+                >
                   <div className="flex items-center justify-between">
                     <Label htmlFor="authority">Issuing Authority</Label>
                     <ConfidenceChip pct={98} />
@@ -1761,7 +1901,10 @@ export default function App() {
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div
+                  className="animate-field-fade space-y-1.5"
+                  style={{ animationDelay: '240ms' }}
+                >
                   <div className="flex items-center justify-between">
                     <Label htmlFor="issue-date">Issue Date</Label>
                     <ConfidenceChip pct={88} />
@@ -1779,7 +1922,10 @@ export default function App() {
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div
+                  className="animate-field-fade space-y-1.5"
+                  style={{ animationDelay: '320ms' }}
+                >
                   <div className="flex items-center justify-between">
                     <Label htmlFor="expiry-date">Expiry Date</Label>
                     <ConfidenceChip pct={91} />
@@ -2045,8 +2191,20 @@ function StatusPill({ status }: { status: ComplianceStatus }) {
 }
 
 function ConfidenceChip({ pct }: { pct: number }) {
+  const chipClass =
+    pct > 90
+      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+      : pct >= 80
+        ? 'border-amber-200 bg-amber-50 text-amber-700'
+        : 'border-red-200 bg-red-50 text-red-700'
+
   return (
-    <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+    <span
+      className={cn(
+        'inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium',
+        chipClass
+      )}
+    >
       {pct}% confidence
     </span>
   )

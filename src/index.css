@@ -34,6 +34,10 @@
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     @apply bg-slate-50 text-slate-900 antialiased;
   }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply tracking-tight;
+  }
 }
 
 @media print {
@@ -46,4 +50,32 @@
     background: #ffffff !important;
     color: #0f172a !important;
   }
+}
+
+@keyframes ocrShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes fieldFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-ocr-shimmer {
+  animation: ocrShimmer 1.1s ease-in-out infinite;
+}
+
+.animate-field-fade {
+  animation: fieldFadeIn 220ms ease-out both;
 }
