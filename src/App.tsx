@@ -9,6 +9,7 @@ import {
   Clock,
   Copy,
   Download,
+  ExternalLink,
   Eye,
   Factory,
   FileBadge2,
@@ -68,6 +69,7 @@ interface ComplianceItem {
   expiry: string | null
   status: ComplianceStatus
   risk: RiskLevel
+  renewalUrl: string
 }
 
 interface ToastMessage {
@@ -97,6 +99,7 @@ const INITIAL_ITEMS: ComplianceItem[] = [
     expiry: '2025-06-30',
     status: 'expiring',
     risk: 'high',
+    renewalUrl: 'https://foscos.fssai.gov.in/',
   },
   {
     id: 'kspcb',
@@ -106,6 +109,7 @@ const INITIAL_ITEMS: ComplianceItem[] = [
     expiry: '2025-05-15',
     status: 'expired',
     risk: 'critical',
+    renewalUrl: 'https://kspcb.karnataka.gov.in/',
   },
   {
     id: 'fire',
@@ -115,6 +119,7 @@ const INITIAL_ITEMS: ComplianceItem[] = [
     expiry: null,
     status: 'missing',
     risk: 'high',
+    renewalUrl: 'https://fire.karnataka.gov.in/',
   },
   {
     id: 'gst',
@@ -124,6 +129,7 @@ const INITIAL_ITEMS: ComplianceItem[] = [
     expiry: '2026-02-20',
     status: 'valid',
     risk: 'low',
+    renewalUrl: 'https://www.gst.gov.in/',
   },
   {
     id: 'udyam',
@@ -133,6 +139,7 @@ const INITIAL_ITEMS: ComplianceItem[] = [
     expiry: '2030-01-15',
     status: 'valid',
     risk: 'low',
+    renewalUrl: 'https://udyamregistration.gov.in/',
   },
   {
     id: 'shops',
@@ -142,6 +149,7 @@ const INITIAL_ITEMS: ComplianceItem[] = [
     expiry: '2025-07-31',
     status: 'expiring',
     risk: 'medium',
+    renewalUrl: 'https://labour.karnataka.gov.in/',
   },
   {
     id: 'legal',
@@ -151,6 +159,7 @@ const INITIAL_ITEMS: ComplianceItem[] = [
     expiry: '2026-01-10',
     status: 'valid',
     risk: 'low',
+    renewalUrl: 'https://fcsca.karnataka.gov.in/',
   },
 ]
 
@@ -325,8 +334,15 @@ function loadPersistedState(): PersistedState {
     }
     const parsed = JSON.parse(raw) as Partial<PersistedState>
     if (Array.isArray(parsed.items) && parsed.items.length === 7) {
+      const hydratedItems = parsed.items.map((item) => {
+        const seed = INITIAL_ITEMS.find((s) => s.id === item.id)
+        return {
+          ...item,
+          renewalUrl: item.renewalUrl || seed?.renewalUrl || '#',
+        }
+      })
       return {
-        items: parsed.items,
+        items: hydratedItems,
         scoreDelta: typeof parsed.scoreDelta === 'number' ? parsed.scoreDelta : null,
         bellCount: typeof parsed.bellCount === 'number' ? parsed.bellCount : 2,
         uploadedMeta:
@@ -1321,19 +1337,20 @@ export default function App() {
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  onClick={() => openUploadModal(item)}
+                                  onClick={() => setViewingDoc(item)}
                                 >
-                                  Update
+                                  View
                                 </Button>
                               ) : (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => openUploadModal(item)}
-                                  className="border-indigo-200 text-indigo-700 hover:bg-indigo-50 hover:text-indigo-800"
+                                <a
+                                  href={item.renewalUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-slate-800"
                                 >
-                                  {item.status === 'missing' ? 'Upload' : 'Renew'}
-                                </Button>
+                                  Renew
+                                  <ExternalLink className="ml-1 h-3 w-3" />
+                                </a>
                               )}
                             </td>
                           </tr>
